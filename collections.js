@@ -154,10 +154,38 @@ function titleBlock(ctx,x,w,h,kicker,title,sub){let y=8;if(kicker){KIT.label(ctx
   const f=KIT.text(ctx,title,x,y,w,h*.55,{max:22,min:11,weight:800,lh:1.05,maxLines:3});y+=f.lines.length*f.lh+4;if(sub)KIT.text(ctx,sub,x,y,w,h-y-4,{max:12,min:8,weight:600,fam:'sans',lh:1.2,maxLines:3});}
 function checklist(ctx,x,y,w,h,items,size=12){const rh=size+6,n=Math.max(1,Math.floor(h/rh));items.slice(0,n).forEach((it,i)=>{const yy=y+i*rh,done=/^x\s+/i.test(it),t=it.replace(/^x\s+/i,'');ctx.strokeStyle=K;ctx.lineWidth=1.5;ctx.strokeRect(x+.75,yy+3.75,size-4,size-4);
   if(done){ctx.fillStyle=R();ctx.fillRect(x+3,yy+6,size-8,size-8);}KIT.font(ctx,size,done?500:700,'sans');ctx.fillStyle=K;const tt=t.length>40?t.slice(0,40)+'…':t;ctx.fillText(tt,x+size+2,yy+size+1);if(done){const tw=Math.min(ctx.measureText(tt).width,w-size-2);ctx.fillRect(x+size+2,yy+size*.6+1,tw,1.5);}});}
+/* Pomodoro: quả cà chua pixel (tranh của bạn) bên phải, thẻ việc + giờ bắt đầu/nghỉ bên trái */
+const artCache={};function artImg(name){let im=artCache[name];if(!im){im=artCache[name]=new Image();im.onload=()=>{if(typeof schedule==='function')schedule();if(typeof scheduleThumbs==='function')scheduleThumbs();};im.src='art/'+name+'.png';}return im.complete&&im.naturalWidth?im:null;}
+const pxHeart=(ctx,x,y,u,col)=>{ctx.fillStyle=col;['.##.##.','#######','#######','.#####.','..###..','...#...'].forEach((r,j)=>[...r].forEach((ch,i)=>{if(ch==='#')ctx.fillRect(x+i*u,y+j*u,u,u);}));};
 add({id:'f-pomodoro',coll:'focus',name:'Đồng hồ Pomodoro',timely:true,fields:[{k:'task',label:'Việc đang làm',type:'text',def:'Viết báo cáo'},{k:'mins',label:'Số phút tập trung',type:'range',def:25,min:10,max:60,step:5,unit:' phút'}],
-  draw(ctx,w,h,P){const d=new Date(),end=new Date(d.getTime()+num(P.mins)*60000);const L=sideArt(ctx,w,h,.42,(c,W2,H2)=>{const u=c.u,x=W2/2,y=H2*.56,r=H2*.33;S.circ(c,x,y,r,R(),true);S.lw(c,2);
-    for(const a of [-.9,-.3,.3,.9])S.leaf(c,x,y-r*.9,r*.42,-Math.PI/2+a);S.line(c,[[x,y-r*.95],[x+4*u,y-r*1.25]]);S.ell(c,x-r*.45,y-r*.35,r*.14,r*.08,W,false,-.6);KIT.face(c,x,y+r*.1,u*1.9,'thuong');});
-    titleBlock(ctx,L.tx,L.tw,h,'Pomodoro · '+num(P.mins)+' phút',P.task||'Tập trung',`Bắt đầu ${hhmm(d)} → nghỉ lúc ${hhmm(end)}`);}});
+  draw(ctx,w,h,P){const d=new Date(),end=new Date(d.getTime()+num(P.mins)*60000),red=R();
+    // tranh cà chua bên phải
+    const im=artImg('pomodoro-ca-chua'),aw=Math.round(h*241/300),ax=w-aw-2;
+    if(im&&typeof drawLineArt==='function')drawLineArt(ctx,im,ax,2,aw,h-4);
+    const lw=ax-6,x0=6;
+    // dải mây + hoa ở đáy
+    ctx.strokeStyle=K;ctx.lineWidth=1.5;ctx.beginPath();const gy=h-9;ctx.moveTo(0,gy+4);for(let x=0;x<ax+8;x+=16){ctx.arc(x+8,gy+4,8,Math.PI,0);}ctx.stroke();
+    ctx.fillStyle=W;ctx.fillRect(0,gy+5,ax+8,h-gy-5);
+    {const fx=x0+8,fy=h-9;for(let k=0;k<5;k++){const a=k*Math.PI*2/5-Math.PI/2;ctx.beginPath();ctx.arc(fx+Math.cos(a)*3.4,fy+Math.sin(a)*3.4,2.6,0,7);ctx.fillStyle=W;ctx.fill();ctx.lineWidth=1;ctx.stroke();}ctx.fillStyle=red;ctx.fillRect(fx-1.5,fy-1.5,3,3);}
+    // nhãn POMODORO
+    const kick=`POMODORO · ${num(P.mins)} PHÚT`;KIT.font(ctx,9,800,'sans');const kw=Math.min(lw-4,ctx.measureText(kick).width+24);
+    ctx.lineWidth=1.2;ctx.strokeStyle=K;ctx.beginPath();ctx.roundRect(x0+.5,4.5,kw,15,7.5);ctx.stroke();
+    ctx.fillStyle=red;ctx.beginPath();ctx.arc(x0+10,12.5,4.6,0,7);ctx.fill();ctx.fillStyle=K;ctx.fillRect(x0+9,6,2,3);
+    ctx.fillStyle=red;KIT.font(ctx,9,800,'sans');ctx.fillText(kick,x0+18,15.5);
+    // tên việc: chữ đậm + vạch đỏ đánh dấu
+    const ty=24,th=30,hp=w>260?18:16;const f=KIT.fitText(ctx,P.task||'Tập trung',lw-2*hp,th,{max:21,min:11,weight:800,fam:'round',lh:1.02,maxLines:2});
+    const tw=Math.max(...f.lines.map(l=>ctx.measureText(l).width)),tx=x0+hp+Math.max(0,(lw-2*hp-tw)/2),lastY=ty+f.lines.length*f.lh;
+    ctx.fillStyle=red;ctx.fillRect(tx-2,Math.round(lastY-f.size*.42),tw+4,Math.max(3,Math.round(f.size*.3)));
+    ctx.fillStyle=K;f.lines.forEach((l,k)=>ctx.fillText(l,tx,Math.round(ty+(k+1)*f.lh-f.lh*.2)));
+    const hu=Math.max(1,Math.round(f.size/14));pxHeart(ctx,Math.max(1,tx-7*hu-3),Math.round(lastY-f.size*.6),hu,red);pxHeart(ctx,tx+tw+3,Math.round(lastY-f.size*.75),hu,red);
+    // ô nét đứt: bắt đầu / nghỉ lúc
+    const by=Math.round(lastY+5),bh=Math.min(36,gy-by-4),bw=lw-6;ctx.setLineDash([3,2]);ctx.lineWidth=1.2;ctx.strokeStyle=K;ctx.beginPath();ctx.roundRect(x0+1.5,by+.5,bw,bh,5);ctx.stroke();ctx.setLineDash([]);
+    const rh=bh/2,fs=Math.max(9,Math.min(13,Math.round(rh*.62)));KIT.font(ctx,fs,700,'sans');
+    const r1=by+rh*.5,r2=by+rh*1.5,ix=x0+8;
+    ctx.fillStyle=red;ctx.beginPath();ctx.moveTo(ix,r1-fs*.38);ctx.lineTo(ix+fs*.7,r1);ctx.lineTo(ix,r1+fs*.38);ctx.fill();
+    ctx.fillRect(ix,r2-fs*.38,fs*.24,fs*.76);ctx.fillRect(ix+fs*.42,r2-fs*.38,fs*.24,fs*.76);
+    ctx.fillStyle=K;ctx.fillText(`Bắt đầu ${hhmm(d)}`,ix+fs+3,r1+fs*.36);ctx.fillText(`Nghỉ lúc ${hhmm(end)}`,ix+fs+3,r2+fs*.36);
+  }});
 const SIGNS=[
   ['f-taptrung','Đang tập trung','be','nghi','cam','ĐANG TẬP TRUNG','Quay lại lúc',':headphone'],
   ['f-dnd','Không làm phiền','meo','phien','dung','XIN ĐỪNG LÀM PHIỀN','Cảm ơn bạn đã thông cảm',':no'],
