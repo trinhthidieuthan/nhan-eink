@@ -251,5 +251,5 @@ add({id:'g-chuoi',coll:'goals',name:'Chuỗi ngày duy trì',fields:[{k:'habit',
     const x=Math.round(w*.34)+6;KIT.label(ctx,'CHUỖI NGÀY',x,16,{size:10,color:R(),track:1.4});KIT.font(ctx,46,800,'round');ctx.fillStyle=K;ctx.fillText(String(n),x,h*.68);const nw=ctx.measureText(String(n)).width;KIT.font(ctx,13,700,'sans');ctx.fillText('ngày',x+nw+6,h*.66);
     KIT.text(ctx,P.habit||'',x,h*.74,w-x-8,h*.24,{max:13,min:9,weight:700,fam:'sans',maxLines:2});}});
 // Đã bỏ khỏi thư viện theo yêu cầu: Little Mood, Pin cảm xúc, Pixel World, Little Goals
-window.NT_TEMPLATES=T.filter(t=>!['mood','battery','pixel','goals'].includes(t.coll));
+window.NT_TEMPLATES=T.filter(t=>!['mood','battery','pixel','goals'].includes(t.coll)&&!['f-taptrung','f-dnd','f-free','f-hop','f-nghitrua'].includes(t.id));
 })();

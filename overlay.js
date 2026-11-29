@@ -36,7 +36,8 @@ function layout(c,W0,H0,d=new Date()){const g=document.createElement('canvas').g
   return {x,y,w,h,rows,pad};}
 
 /* Vẽ lớp ngày giờ, ép về đúng 3 màu của màn */
-function paint(ctx,W0,H0,c=cfg(),d=new Date()){const b=layout(c,W0,H0,d),t=document.createElement('canvas');t.width=b.w;t.height=b.h;const g=t.getContext('2d');
+function paint(ctx,W0,H0,c=cfg(),d=new Date()){try{const v=SIZES[$('optSize').value].h;if(v&&H0>v)H0=v;}catch(_){} // màn 2.13" chỉ thấy 122 hàng đầu
+  const b=layout(c,W0,H0,d),t=document.createElement('canvas');t.width=b.w;t.height=b.h;const g=t.getContext('2d');
   const red=c.color==='r'&&(!$('optRed')||$('optRed').checked),ink=c.bg==='inv'?W:(red?RED:K);
   if(c.bg==='box'||c.bg==='plain'||c.bg==='inv'){g.fillStyle=c.bg==='inv'?K:W;g.beginPath();g.roundRect(0,0,b.w,b.h,3);g.fill();if(c.bg==='box'){g.strokeStyle=K;g.lineWidth=1;g.beginPath();g.roundRect(.5,.5,b.w-1,b.h-1,3);g.stroke();}}
   g.textAlign='center';g.textBaseline='alphabetic';

@@ -1122,7 +1122,7 @@ function quantize(ctx,w,h){const im=ctx.getImageData(0,0,w,h),a=im.data;
 
 let artExport=false; // true khi xuất ảnh cho Đồng hồ tranh: không vẽ giờ minh họa
 function render(){
-  const size=$('optSize').value,g0=SIZES[size],g={w:g0.w,h:(tab==='art'||tab==='pic'||tab==='char')?128:g0.h},cv=$('cv');cv.width=g.w;cv.height=g.h;
+  const size=$('optSize').value,g0=SIZES[size],g={w:g0.w,h:(tab==='art'||tab==='pic'||tab==='char')&&!(window.DTOverlay&&DTOverlay.fullArt())?128:g0.h} /* có lớp ngày giờ: chỉ vẽ phần màn nhìn thấy */,cv=$('cv');cv.width=g.w;cv.height=g.h;
   const ctx=cv.getContext('2d');ctx.fillStyle=WHITE;ctx.fillRect(0,0,g.w,g.h);ctx.textBaseline='alphabetic';
   ({dash:drawDash,kids:drawKids,split:drawSplit,tpl:drawTpl,clk:drawClk,art:drawArt,pic:drawPic,char:drawChar,n:drawNT,studio:(c,w,h)=>window.Studio.draw(c,w,h),priv:(c,w,h)=>window.Private&&Private.draw(c,w,h),todo:drawTodo,cal:drawCal,quote:drawQuote,photo:drawPhoto})[tab](ctx,g.w,g.h);
   if($('optFrame').checked){ctx.strokeStyle=INK;ctx.lineWidth=1;ctx.strokeRect(2.5,2.5,g.w-5,g.h-5);}
@@ -1186,7 +1186,7 @@ const LAYOUTS=[
   ['Giờ tự chạy','art','Nhiệm vụ + giờ','artKind','tasks'],['Giờ tự chạy','art','Lời nhắn + giờ','artKind','note'],['Giờ tự chạy','art','Ảnh + giờ','artKind','photo'],
   ...(window.NT_TEMPLATES||[]).map(t=>[NT_COLLS[t.coll],'n',t.name,'nId',t.id]),
   ['Cửa hàng & thông báo','tpl','Thẻ giá','tplKind','price'],['Cửa hàng & thông báo','tpl','Thông báo','tplKind','notice'],['Cửa hàng & thông báo','tpl','Số đỗ xe','tplKind','parking'],['Cửa hàng & thông báo','tpl','Đếm ngược','tplKind','countdown'],
-].map(([group,t,name,field,value])=>({group,t,name,field,value,id:t+(value?':'+value:'')}));
+].map(([group,t,name,field,value])=>({group,t,name,field,value,id:t+(value?':'+value:'')})).filter(l=>l.group!=='Nhân vật'); // nhóm Nhân vật đã bỏ theo yêu cầu
 const GROUPS=[...new Set(LAYOUTS.map(l=>l.group))];
 let curGroup=null;
 function currentLayout(){if(tab==='studio')return {id:'studio',t:'studio',name:'Thiết kế tự do',group:'Studio'};return LAYOUTS.find(l=>l.t===tab&&(!l.field||$(l.field).value===l.value))||LAYOUTS[0];}
@@ -1481,7 +1481,7 @@ $('btnCancel').onclick=()=>{ble.job?.fail(new Error('Đã dừng. Kết nối l�
 $('nId').innerHTML=(window.NT_TEMPLATES||[]).map(t=>`<option value="${t.id}">${t.name}</option>`).join('');
 $('picId').innerHTML=PICS.map(([,id,name])=>`<option value="${id}">${name}</option>`).join('');
 for(const id of ['kidStyle','clkStyle','splitMode','tplKind','artKind','picId','charScene'])$(id).closest('label').hidden=true; // kiểu đã chọn ở thư viện
-load();if(!$('nId').value&&$('nId').options.length)$('nId').selectedIndex=0;if(!['vui','thuong','haohung','met','buon','ngu'].includes($('charMood').value))$('charMood').value='vui';markMood();render();updateConn();makeThumbs();
+load();if(!$('nId').value&&$('nId').options.length)$('nId').selectedIndex=0;if(!['studio','priv'].includes(tab)&&!LAYOUTS.some(l=>l.t===tab&&(!l.field||$(l.field).value===l.value)))setTab(LAYOUTS[0].t);if(!['vui','thuong','haohung','met','buon','ngu'].includes($('charMood').value))$('charMood').value='vui';markMood();render();updateConn();makeThumbs();
 if(!navigator.bluetooth)say('Trình duyệt này chưa có Web Bluetooth. Hãy mở bằng Chrome hoặc Edge trên máy tính/Android, hoặc Bluefy trên iPhone.',true);
 else say('Bấm "Kết nối màn hình" và chọn thiết bị NRF_EPD trước khi gửi.');
 </script>
