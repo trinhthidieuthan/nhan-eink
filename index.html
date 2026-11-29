@@ -179,6 +179,11 @@
   }
 </style>
 <link rel="stylesheet" href="shell.css">
+
+<style id="pastel-refresh">
+:root{--paper:#fff6f8;--card:#fff;--ink:#45364a;--muted:#796a7d;--line:#eadce7;--line2:#dccbda;--red:#b64e78;--red-soft:#fce7ef;--display:'Baloo 2',sans-serif;--sans:'Be Vietnam Pro',system-ui,sans-serif;--shadow:0 5px 22px #80526b0d}
+body{background:linear-gradient(145deg,#fff3f6,#f5f2ff 55%,#f0faf5);min-height:100vh}.topbar{background:#fff9fcf5}.topbar h1,.gal-head h2,.pv-head{font-family:var(--display);font-weight:700}.logo,.step{background:#a35d88;color:white}.logo::after{background:#f5b6cb}.gallery,.panel,.preview{border-radius:22px;box-shadow:var(--shadow)}.gallery{padding:20px}.cats button{background:#f5edf7;color:#674d70;border:1px solid transparent}.cats button[aria-selected=true]{background:#80517d;color:white}.cats button:hover{background:#eadbed;color:#45364a}.card{border-radius:15px;background:#fff;padding:10px}.card.sel{border-color:#b64e78;box-shadow:0 0 0 3px #fce7ef}.card .nm{font-weight:600}.card img{border-radius:8px}.card .fav{color:#b64e78}.primary,#btnConnect{background:#80517d!important;border-color:#80517d!important;color:white!important}.primary:hover,#btnConnect:hover{background:#674066!important}.device{background:#d9c8df;border:1px solid #c5b0ce;box-shadow:0 8px 20px #70547b20}.device .chin{background:#a48bac}.live{background:#fff7fa;border-left-color:#b64e78}.live b{color:#694560}input:focus,textarea:focus,select:focus{border-color:#a35d88;box-shadow:0 0 0 3px #f4e3ef}.intro-eink{margin:0 0 18px;padding:20px 24px;border:1px solid #eadce7;border-radius:22px;background:linear-gradient(110deg,#fce5ed,#eee6fa);color:#513b56}.intro-eink h2{font:700 27px/1.2 var(--display);margin:0 0 5px}.intro-eink p{margin:0;font-size:13px}.intro-eink .quick{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.intro-eink a{color:#674066;text-decoration:none;background:#ffffffbb;border:1px solid #e7d5e5;border-radius:999px;padding:7px 12px;font-size:12px}.grid,.gallery{scroll-margin-top:90px}@media(max-width:520px){.intro-eink{padding:15px}.intro-eink h2{font-size:23px}.gallery{padding:12px}.panel,.preview{border-radius:16px}.row{flex-wrap:wrap}.row>label{min-width:90px}}
+</style>
 </head>
 <body>
 <header class="topbar">
@@ -199,14 +204,15 @@
 </header>
 <div class="wrap">
 
-  <section class="gallery">
+  <section class="intro-eink"><h2>Góc nhỏ yêu thương ♡</h2><p>Chọn một mẫu, thêm chút cá tính và gửi lên màn hình e-ink của bạn.</p><div class="quick"><a href="#gallery-eink">✿ Kho giao diện</a><a href="#editor-eink">✎ Chỉnh nội dung</a><a href="#preview-eink">▣ Xem trước &amp; gửi</a><a href="dua-sao.html">☆ Bảng sao của hai bé</a></div></section>
+  <section class="gallery" id="gallery-eink">
     <div class="gal-head"><h2><span class="step">1</span>Chọn màn hình</h2><span id="galCount" class="sub"></span></div>
     <div class="cats" id="cats" role="tablist"></div>
     <div class="cards" id="cards"></div>
   </section>
   <div class="gal-head" style="margin-top:22px"><h2><span class="step">2</span>Chỉnh nội dung <span id="curName" class="cur"></span></h2></div>
 
-  <div class="grid">
+  <div class="grid" id="editor-eink">
     <div>
       <section class="panel" data-p="dash" hidden>
         <div class="row">
@@ -357,9 +363,9 @@
       </section>
 
       <section class="panel" data-p="cal" hidden>
-        <label><span>Ngày</span><input id="calDate" type="date"></label>
+        <label><span>Ngày (để trống: tự lấy hôm nay)</span><input id="calDate" type="date"></label>
         <label><span>Ghi chú ngắn (không bắt buộc)</span><input id="calNote" type="text" maxlength="40" placeholder="Ví dụ: Sinh nhật Bin"></label>
-        <p class="note">Màn hình giữ nguyên ảnh sau khi gửi, nên nhãn này không tự đổi ngày. Hãy gửi lại mỗi sáng (mất khoảng nửa phút).</p>
+        <p class="note">Để trống ngày để luôn lấy ngày hiện tại khi vẽ. Bật Tự cập nhật mỗi ngày nếu muốn gửi lại tự động; cần giữ trang mở và kết nối được thiết bị.</p>
       </section>
 
       <section class="panel" data-p="quote" hidden>
@@ -387,7 +393,7 @@
       </details>
     </div>
 
-    <div class="preview">
+    <div class="preview" id="preview-eink">
       <div class="pv-head"><span class="step">3</span><b>Xem trước &amp; gửi</b></div>
       <div class="device"><canvas id="cv" width="250" height="122"></canvas><div class="chin"></div></div>
       <div class="meta"><span id="metaSize">250 × 122 · đen / trắng / đỏ</span><span>Xem trước đúng điểm ảnh</span></div>
@@ -504,7 +510,7 @@ function load(){let o={};try{o=JSON.parse(localStorage.getItem(STORE)||'{}');}ca
     kidMission:'Tự xếp cặp sách cho ngày mai',splitTitle:'Việc của Vy',splitTasks:'Đánh răng\nx Dọn đồ chơi\nĐọc sách\nTưới cây',kidReward:'Đi công viên cuối tuần',dashName:'Gia đình Vy Viên',m1Label:'Công việc',m1Pct:'27',m2Label:'Tuần',m2Pct:'5',dashItems:'Cả ngày | ! Tuần lễ sách và văn hóa đọc\n16:30 Gặp chị Lan\nx Gửi báo cáo tuần'};
   for(const k in def)if(!(k in o))$(k).value=def[k];
   if(!$('quoteText').value)$('quoteText').value='Chậm lại một chút, mọi thứ vẫn kịp.';
-  const t=new Date();$('calDate').value=`${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,'0')}-${String(t.getDate()).padStart(2,'0')}`;
+  
   setTab(o.tab||'dash');}
 
 /* ---------- Vẽ nhãn ---------- */
@@ -1442,6 +1448,7 @@ async function ensureConnected(){
 async function autoTick(){
   if(!auto.on)return;
   if(ble.busy){auto.timer=setTimeout(autoTick,15000);return;}
+  if(tab==='chk'&&window.Checklist)Checklist.tick();
   if(tab==='chk'&&window.Checklist&&!Checklist.dirty()){log('Tự cập nhật: checklist không đổi, bỏ qua lần làm mới.');autoSchedule();return;}
   if(!await ensureConnected()){auto.fails++;say(`Tự cập nhật: chưa nối lại được màn (lần ${auto.fails}). Sẽ thử lại sau.`,true);
     if(auto.fails>=5){autoStop();say('Tự cập nhật đã dừng vì mất kết nối nhiều lần. Bấm Bật lại khi màn ở gần.',true);return;}auto.timer=setTimeout(autoTick,60000);return;}
@@ -1488,6 +1495,7 @@ for(const id of ['kidStyle','clkStyle','splitMode','tplKind','artKind','picId','
 load();if(!$('nId').value&&$('nId').options.length)$('nId').selectedIndex=0;if(!['studio','priv'].includes(tab)&&!LAYOUTS.some(l=>l.t===tab&&(!l.field||$(l.field).value===l.value)))setTab(LAYOUTS[0].t);if(!['vui','thuong','haohung','met','buon','ngu'].includes($('charMood').value))$('charMood').value='vui';markMood();render();updateConn();makeThumbs();
 if(!navigator.bluetooth)say('Trình duyệt này chưa có Web Bluetooth. Hãy mở bằng Chrome hoặc Edge trên máy tính/Android, hoặc Bluefy trên iPhone.',true);
 else say('Bấm "Kết nối màn hình" và chọn thiết bị NRF_EPD trước khi gửi.');
+setInterval(()=>{if(!ble.busy && document.visibilityState==='visible')render();},60000);
 </script>
 <script src="shell.js"></script>
 <script src="private-pack.js"></script>
