@@ -281,3 +281,20 @@ add({id:'g-chuoi',coll:'goals',name:'Chuỗi ngày duy trì',fields:[{k:'habit',
 // Đã bỏ khỏi thư viện theo yêu cầu: Little Mood, Pin cảm xúc, Pixel World, Little Goals
 window.NT_TEMPLATES=T.filter(t=>!['mood','battery','pixel','goals'].includes(t.coll)&&!['f-taptrung','f-dnd','f-free','f-hop','f-nghitrua'].includes(t.id));
 })();
+
+(function(){
+const T=window.NT_TEMPLATES; if(!T)return;
+NT_COLLS.dora='Doraemon & bạn bè'; NT_COLLS.creative='Sáng tạo mới';
+NT_COLL_DESC.dora='Bạn nhỏ và ngày giờ'; NT_COLL_DESC.creative='Những góc nhỏ mỗi ngày';
+function face(c,x,y,kind){c.save();c.translate(x,y);c.strokeStyle='#000';c.lineWidth=1.8;
+function e(x,y,a,b,fill='#fff'){c.beginPath();c.ellipse(x,y,a,b,0,0,Math.PI*2);c.fillStyle=fill;c.fill();c.stroke();}
+function l(x,y,a,b){c.beginPath();c.moveTo(x,y);c.lineTo(a,b);c.stroke();}
+if(kind==='nobita'){e(0,0,31,35);c.fillStyle='#000';c.beginPath();c.ellipse(0,-22,30,14,0,Math.PI,2*Math.PI);c.fill();e(-12,-3,12,13);e(12,-3,12,13);e(-12,-2,2,3,'#000');e(12,-2,2,3,'#000');l(-4,15,8,15);}
+else{e(0,0,36,36);e(0,6,30,27);e(-9,-18,9,13);e(9,-18,9,13);e(-5,-16,2,4,'#000');e(5,-16,2,4,'#000');e(0,-5,5,5,KIT.R());l(0,0,0,17);c.beginPath();c.arc(0,4,18,0,Math.PI);c.stroke();for(let i=0;i<3;i++){l(-12,3+i*5,-30,i*8-2);l(12,3+i*5,30,i*8-2);}c.fillStyle=KIT.R();c.fillRect(-22,33,44,5);e(0,39,6,6);if(kind==='dorami'){c.fillStyle=KIT.R();c.beginPath();c.moveTo(-16,-38);c.lineTo(0,-31);c.lineTo(16,-38);c.lineTo(16,-24);c.lineTo(0,-31);c.lineTo(-16,-24);c.closePath();c.fill();}}
+c.restore();}
+const pad=n=>String(n).padStart(2,'0');
+for(const [id,name,kind,title,body,task] of [
+['morning','Doraemon chào buổi sáng','dora','Chào ngày mới!','Chúc con một ngày vui!',false],['study','Nobita chăm học','nobita','Nhiệm vụ hôm nay','Đọc sách\nLàm bài tập\nDọn bàn học',true],['love','Dorami yêu thương','dorami','Mẹ yêu con','Mỗi ngày một niềm vui nhỏ.',false],['night','Doraemon ngủ ngon','dora','Ngủ ngon nhé!','Mơ những giấc mơ đẹp.',false],['duo','Doraemon & Nobita','duo','Cùng nhau cố gắng','Đánh răng\nĐọc sách\nDọn đồ chơi',true],['focus','Góc tập trung','nobita','Việc hôm nay','Kiểm tra báo cáo\nĐọc tài liệu\nHoàn thành việc chính',true],['habit','Thói quen nhỏ','dorami','Mỗi ngày tốt hơn','Uống nước\nĐọc sách\nVận động',true],['cal','Lịch vui mỗi ngày','dora','Ngày hôm nay','Một ngày bình yên.',false]]){
+T.push({id:'new-'+id,coll:['focus','habit','cal'].includes(id)?'creative':'dora',name,timely:true,fields:[{k:'title',label:'Tiêu đề',type:'text',def:title},{k:'body',label:task?'Nhiệm vụ (x ở đầu = đã xong)':'Lời nhắn',type:'textarea',def:body}],draw(c,w,h,P){const x=kind==='duo'?110:88; c.save();if(kind==='duo'){c.save();c.translate(29,48);c.scale(.65,.65);face(c,0,0,'dora');c.restore();c.save();c.translate(77,77);c.scale(.65,.65);face(c,0,0,'nobita');c.restore();}else face(c,43,h*.48,kind);c.fillStyle='#000';c.fillRect(x-4,8,1,h-16);KIT.text(c,P.title,x,5,w-x-5,23,{max:15,min:10,weight:800,maxLines:1});if(task){String(P.body||'').split('\n').filter(Boolean).slice(0,4).forEach((t,i)=>{const y=31+i*16;c.strokeStyle='#000';c.strokeRect(x,y,9,9);if(/^x\s/i.test(t)){c.fillStyle=KIT.R();c.fillRect(x+2,y+2,6,6);}KIT.text(c,t.replace(/^x\s/i,''),x+13,y-2,w-x-17,14,{max:11,min:8,maxLines:1});});}else KIT.text(c,P.body,x,30,w-x-5,55,{max:16,min:10,maxLines:3});const d=new Date();KIT.font(c,11,800,'sans');c.fillStyle=KIT.R();c.textAlign='right';c.fillText(`${pad(d.getDate())}/${pad(d.getMonth()+1)} · ${pad(d.getHours())}:${pad(d.getMinutes())}`,w-5,h-6);c.restore();}});
+}
+})();
