@@ -267,6 +267,7 @@
         <p class="note">Các mẫu ở đây gửi lên dạng <b>ảnh tĩnh</b>: giờ đứng yên từ lúc gửi. Muốn giờ tự chạy, dùng nút <b>Đồng hồ tự chạy</b> / <b>Lịch tự chạy</b> bên khung xem trước.</p>
       </section>
 
+      <section class="panel" data-p="chk" hidden><div id="chkPanel"></div></section>
       <section class="panel" data-p="priv" hidden><select id="privId" hidden></select><div id="privPanel"></div></section>
       <section class="panel" data-p="studio" hidden><div id="stPanel"></div></section>
       <section class="panel" data-p="n" hidden>
@@ -457,6 +458,7 @@
 <script src="eink-kit.js"></script>
 <script src="collections.js"></script>
 <script src="studio.js"></script>
+<script src="checklist.js"></script>
 <script>
 'use strict';
 /* ---------- Âm lịch (thuật toán Hồ Ngọc Đức, múi giờ +7) ---------- */
@@ -1124,7 +1126,7 @@ let artExport=false; // true khi xuất ảnh cho Đồng hồ tranh: không v�
 function render(){
   const size=$('optSize').value,g0=SIZES[size],g={w:g0.w,h:(tab==='art'||tab==='pic'||tab==='char')&&!(window.DTOverlay&&DTOverlay.fullArt())?128:g0.h} /* có lớp ngày giờ: chỉ vẽ phần màn nhìn thấy */,cv=$('cv');cv.width=g.w;cv.height=g.h;
   const ctx=cv.getContext('2d');ctx.fillStyle=WHITE;ctx.fillRect(0,0,g.w,g.h);ctx.textBaseline='alphabetic';
-  ({dash:drawDash,kids:drawKids,split:drawSplit,tpl:drawTpl,clk:drawClk,art:drawArt,pic:drawPic,char:drawChar,n:drawNT,studio:(c,w,h)=>window.Studio.draw(c,w,h),priv:(c,w,h)=>window.Private&&Private.draw(c,w,h),todo:drawTodo,cal:drawCal,quote:drawQuote,photo:drawPhoto})[tab](ctx,g.w,g.h);
+  ({dash:drawDash,kids:drawKids,split:drawSplit,tpl:drawTpl,clk:drawClk,art:drawArt,pic:drawPic,char:drawChar,n:drawNT,studio:(c,w,h)=>window.Studio.draw(c,w,h),priv:(c,w,h)=>window.Private&&Private.draw(c,w,h),chk:(c,w,h)=>window.Checklist&&Checklist.draw(c,w,h),todo:drawTodo,cal:drawCal,quote:drawQuote,photo:drawPhoto})[tab](ctx,g.w,g.h);
   if($('optFrame').checked){ctx.strokeStyle=INK;ctx.lineWidth=1;ctx.strokeRect(2.5,2.5,g.w-5,g.h-5);}
   quantize(ctx,g.w,g.h);
   if(tab==='art'||tab==='pic'||tab==='char'){if(!artExport&&!(window.DTOverlay&&DTOverlay.fullArt()))artPlaceholder(ctx,g.w,g.h);$('artSizeTxt').textContent=`${g.w} × 128`;}
@@ -1184,6 +1186,7 @@ const LAYOUTS=[
   ['Nhân vật','char','Chiều · làm việc','charScene','chieu'],['Nhân vật','char','Tối · đồ ngủ','charScene','toi'],
   ...PICS.map(([g,id,name])=>[g,'pic',name,'picId',id]),
   ['Giờ tự chạy','art','Nhiệm vụ + giờ','artKind','tasks'],['Giờ tự chạy','art','Lời nhắn + giờ','artKind','note'],['Giờ tự chạy','art','Ảnh + giờ','artKind','photo'],
+  ...(window.Checklist?[['Focus & Work','chk','Checklist hôm nay']]:[]),
   ...(window.NT_TEMPLATES||[]).map(t=>[NT_COLLS[t.coll],'n',t.name,'nId',t.id]),
   ['Cửa hàng & thông báo','tpl','Thẻ giá','tplKind','price'],['Cửa hàng & thông báo','tpl','Thông báo','tplKind','notice'],['Cửa hàng & thông báo','tpl','Số đỗ xe','tplKind','parking'],['Cửa hàng & thông báo','tpl','Đếm ngược','tplKind','countdown'],
 ].map(([group,t,name,field,value])=>({group,t,name,field,value,id:t+(value?':'+value:'')})).filter(l=>l.group!=='Nhân vật'); // nhóm Nhân vật đã bỏ theo yêu cầu
@@ -1439,6 +1442,7 @@ async function ensureConnected(){
 async function autoTick(){
   if(!auto.on)return;
   if(ble.busy){auto.timer=setTimeout(autoTick,15000);return;}
+  if(tab==='chk'&&window.Checklist&&!Checklist.dirty()){log('Tự cập nhật: checklist không đổi, bỏ qua lần làm mới.');autoSchedule();return;}
   if(!await ensureConnected()){auto.fails++;say(`Tự cập nhật: chưa nối lại được màn (lần ${auto.fails}). Sẽ thử lại sau.`,true);
     if(auto.fails>=5){autoStop();say('Tự cập nhật đã dừng vì mất kết nối nhiều lần. Bấm Bật lại khi màn ở gần.',true);return;}auto.timer=setTimeout(autoTick,60000);return;}
   render();const ok=(!(window.DTOverlay&&DTOverlay.fullArt())&&(tab==='char'||tab==='pic'||(tab==='art'&&$('artBox').value==='side')))?await sendWithClock():await send();auto.fails=ok?0:auto.fails+1;
